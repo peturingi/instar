@@ -1,6 +1,7 @@
 """``variables`` and the three kinds of variable list item."""
 
 from dataclasses import dataclass, field
+from typing import final
 
 from pipeline.model.common import (
     Boolean,
@@ -11,6 +12,7 @@ from pipeline.model.common import (
 )
 
 
+@final
 @dataclass(kw_only=True)
 class Variable(Node):
     """``variables.name``: a variable in the full syntax."""
@@ -20,6 +22,7 @@ class Variable(Node):
     readonly: Boolean = False
 
 
+@final
 @dataclass(kw_only=True)
 class VariableGroup(Node):
     """``variables.group``: a reference to a variable group."""
@@ -27,6 +30,7 @@ class VariableGroup(Node):
     group: Scalar = field(kw_only=False)
 
 
+@final
 @dataclass(kw_only=True)
 class VariableTemplate(Node):
     """``variables.template``: variables defined in a template."""

@@ -1,6 +1,7 @@
 """``jobs.job.container`` and ``mountReadOnly``."""
 
 from dataclasses import dataclass, field
+from typing import final
 
 from pipeline.model.common import (
     Boolean,
@@ -13,6 +14,7 @@ from pipeline.model.common import (
 )
 
 
+@final
 @dataclass(kw_only=True)
 class MountReadOnly(Node):
     """``mountReadOnly``: volumes to mount read-only."""
@@ -37,6 +39,7 @@ class ContainerOptions(Node):
     mount_read_only: OrExpression[MountReadOnly] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class JobContainer(ContainerOptions):
     """``jobs.job.container``, full syntax: an image tag with options."""

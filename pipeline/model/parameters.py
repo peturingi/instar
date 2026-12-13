@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import Any, final
 
 from pipeline.model.common import (
     Expression,
@@ -14,6 +14,7 @@ from pipeline.model.common import (
 )
 
 
+@final
 class ParameterType(StrEnum):
     STRING = "string"
     NUMBER = "number"
@@ -29,6 +30,7 @@ class ParameterType(StrEnum):
     STAGE_LIST = "stageList"
 
 
+@final
 @dataclass(kw_only=True)
 class Parameter(Node):
     """``parameters.parameter``: a value passed to a pipeline or template."""

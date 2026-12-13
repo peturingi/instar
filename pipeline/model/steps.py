@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, final
 
 from pipeline.model.common import (
     Boolean,
@@ -18,6 +18,7 @@ from pipeline.model.common import (
 )
 
 
+@final
 class LoggingCommands(StrEnum):
     ANY = "any"
     RESTRICTED = "restricted"
@@ -27,6 +28,7 @@ type SettableVariables = Literal["none"] | StringList
 """``target.settableVariables``: ``none``, or the variables a step may set."""
 
 
+@final
 @dataclass(kw_only=True)
 class StepTarget(Node):
     """``target``, full syntax: where a step runs and what it may do."""
@@ -56,6 +58,7 @@ class Step(Node):
     retry_count_on_task_failure: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class TaskStep(Step):
     """``steps.task``: runs a task."""
@@ -66,6 +69,7 @@ class TaskStep(Step):
     retry_count_on_task_failure: int | Expression | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class ScriptStep(Step):
     """``steps.script``: cmd.exe on Windows, Bash elsewhere."""
@@ -75,6 +79,7 @@ class ScriptStep(Step):
     working_directory: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class BashStep(Step):
     """``steps.bash``: Bash on Windows, macOS and Linux."""
@@ -84,6 +89,7 @@ class BashStep(Step):
     working_directory: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class PowerShellStep(Step):
     """``steps.powershell``: Windows PowerShell on Windows, pwsh elsewhere."""
@@ -97,6 +103,7 @@ class PowerShellStep(Step):
     working_directory: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class PwshStep(Step):
     """``steps.pwsh``: PowerShell Core on Windows, macOS and Linux."""
@@ -110,6 +117,7 @@ class PwshStep(Step):
     working_directory: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class CheckoutStep(Step):
     """``steps.checkout``: ``self``, ``none``, or a repository."""
@@ -128,6 +136,7 @@ class CheckoutStep(Step):
     workspace_repo: Boolean = False
 
 
+@final
 @dataclass(kw_only=True)
 class DownloadStep(Step):
     """``steps.download``: ``current``, a pipeline resource, or ``none``."""
@@ -137,6 +146,7 @@ class DownloadStep(Step):
     patterns: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class DownloadBuildStep(Step):
     """``steps.downloadBuild``: downloads build artifacts."""
@@ -147,6 +157,7 @@ class DownloadBuildStep(Step):
     patterns: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class GetPackageStep(Step):
     """``steps.getPackage``: downloads a package from a feed."""
@@ -155,6 +166,7 @@ class GetPackageStep(Step):
     path: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class PublishStep(Step):
     """``steps.publish``: publishes a file or folder as a pipeline artifact."""
@@ -163,6 +175,7 @@ class PublishStep(Step):
     artifact: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class ReviewAppStep(Step):
     """``steps.reviewApp``: creates an environment resource dynamically."""
@@ -170,6 +183,7 @@ class ReviewAppStep(Step):
     review_app: str = field(kw_only=False)
 
 
+@final
 @dataclass(kw_only=True)
 class StepTemplate(Node):
     """``steps.template``: steps defined in another file."""

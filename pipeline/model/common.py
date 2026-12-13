@@ -10,12 +10,13 @@ value, if any, depends on context such as project or organization settings.
 """
 
 from dataclasses import dataclass
-from typing import Any, Self
+from typing import Any, Self, final
 
 type Scalar = str | int | float | bool
 """The schema's ``string``: Azure Pipelines reads any scalar as a string."""
 
 
+@final
 class Expression(str):
     """The schema's ``expression``: ``${{ }}``, ``$( )`` or ``$[ ]`` in a str.
 
@@ -25,6 +26,7 @@ class Expression(str):
     __slots__ = ()
 
 
+@final
 @dataclass
 class ExpressionItem:
     """The schema's ``expressionItem``: a list item keyed by expressions.

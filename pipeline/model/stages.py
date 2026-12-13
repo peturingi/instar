@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import final
 
 from pipeline.model.common import (
     Boolean,
@@ -18,16 +19,19 @@ from pipeline.model.pool import PoolRef
 from pipeline.model.variables import Variables
 
 
+@final
 class LockBehavior(StrEnum):
     SEQUENTIAL = "sequential"
     RUN_LATEST = "runLatest"
 
 
+@final
 class StageTrigger(StrEnum):
     MANUAL = "manual"
     AUTOMATIC = "automatic"
 
 
+@final
 @dataclass(kw_only=True)
 class Stage(Node):
     """``stages.stage``: a collection of related jobs."""
@@ -46,6 +50,7 @@ class Stage(Node):
     template_context: TemplateContext | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class StageTemplate(Node):
     """``stages.template``: stages defined in another file."""

@@ -1,6 +1,7 @@
 """``pipeline`` (the document root) and ``extends``."""
 
 from dataclasses import dataclass, field
+from typing import final
 
 from pipeline.model.common import (
     Boolean,
@@ -22,6 +23,7 @@ from pipeline.model.triggers import Pr, Schedules, Trigger
 from pipeline.model.variables import Variables
 
 
+@final
 @dataclass(kw_only=True)
 class Extends(Node):
     """``extends``: the template a pipeline extends."""
@@ -47,6 +49,7 @@ class PipelineBase(Node):
     lock_behavior: OrExpression[LockBehavior] = LockBehavior.RUN_LATEST
 
 
+@final
 @dataclass(kw_only=True)
 class StagesPipeline(PipelineBase):
     """A pipeline with stages."""
@@ -54,6 +57,7 @@ class StagesPipeline(PipelineBase):
     stages: Stages = field(kw_only=False)
 
 
+@final
 @dataclass(kw_only=True)
 class ExtendsPipeline(PipelineBase):
     """A pipeline that extends a template."""
@@ -61,6 +65,7 @@ class ExtendsPipeline(PipelineBase):
     extends: OrExpression[Extends] = field(kw_only=False)
 
 
+@final
 @dataclass(kw_only=True)
 class JobsPipeline(PipelineBase):
     """A pipeline with jobs and one implicit stage."""
@@ -68,6 +73,7 @@ class JobsPipeline(PipelineBase):
     jobs: Jobs = field(kw_only=False)
 
 
+@final
 @dataclass(kw_only=True)
 class StepsPipeline(PipelineBase):
     """A pipeline with steps and one implicit job."""

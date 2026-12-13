@@ -1,7 +1,7 @@
 """``trigger``, ``pr``, ``schedules`` and the include/exclude filters."""
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, final
 
 from pipeline.model.common import (
     Boolean,
@@ -13,6 +13,7 @@ from pipeline.model.common import (
 )
 
 
+@final
 @dataclass(kw_only=True)
 class IncludeExcludeFilters(Node):
     """``includeExcludeFilters``: lists of items to include or exclude."""
@@ -25,6 +26,7 @@ type IncludeExcludeStringFilters = StringList | IncludeExcludeFilters
 """``includeExcludeStringFilters``: a list to include, or both lists."""
 
 
+@final
 @dataclass(kw_only=True)
 class CiTrigger(Node):
     """``trigger``, full syntax: continuous integration (push) trigger."""
@@ -39,6 +41,7 @@ type Trigger = Literal["none"] | StringList | CiTrigger
 """``trigger``: ``none`` to disable, a list of branches, or the full syntax."""
 
 
+@final
 @dataclass(kw_only=True)
 class PrTrigger(Node):
     """``pr``, full syntax: pull request trigger."""
@@ -53,6 +56,7 @@ type Pr = Literal["none"] | StringList | PrTrigger
 """``pr``: ``none`` to disable, a list of branches, or the full syntax."""
 
 
+@final
 @dataclass(kw_only=True)
 class CronSchedule(Node):
     """``schedules.cron``: a schedule on which branches are built."""

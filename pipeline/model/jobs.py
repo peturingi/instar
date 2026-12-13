@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import final
 
 from pipeline.model.common import (
     Expression,
@@ -21,12 +22,14 @@ from pipeline.model.steps import Steps
 from pipeline.model.variables import Variables
 
 
+@final
 class WorkspaceClean(StrEnum):
     OUTPUTS = "outputs"
     RESOURCES = "resources"
     ALL = "all"
 
 
+@final
 @dataclass(kw_only=True)
 class Workspace(Node):
     """``workspace``: workspace options on the agent."""
@@ -34,6 +37,7 @@ class Workspace(Node):
     clean: OrExpression[WorkspaceClean] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class JobUses(Node):
     """``jobs.job.uses``: resources the job needs, not referenced elsewhere."""
@@ -48,6 +52,7 @@ type Matrix = dict[str, dict[str, Scalar | None] | Expression] | Expression
 """``{ job name: { variable: value } }``."""
 
 
+@final
 @dataclass(kw_only=True)
 class MatrixStrategy(Node):
     """``jobs.job.strategy``: one copy of the job per matrix entry."""
@@ -56,6 +61,7 @@ class MatrixStrategy(Node):
     max_parallel: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class ParallelStrategy(Node):
     """``jobs.job.strategy``: run the job this many times."""
@@ -77,30 +83,37 @@ class LifecycleHook(Node):
     pool: PoolRef | None = None
 
 
+@final
 class PreDeployHook(LifecycleHook):
     """``preDeployHook``: initializes resources before deployment starts."""
 
 
+@final
 class DeployHook(LifecycleHook):
     """``deployHook``: deploys the application."""
 
 
+@final
 class RouteTrafficHook(LifecycleHook):
     """``routeTrafficHook``: serves traffic to the updated version."""
 
 
+@final
 class PostRouteTrafficHook(LifecycleHook):
     """``postRouteTrafficHook``: runs after traffic is routed."""
 
 
+@final
 class OnFailureHook(LifecycleHook):
     """``onFailureHook``: rollback or clean-up when a step fails."""
 
 
+@final
 class OnSuccessHook(LifecycleHook):
     """``onSuccessHook``: clean-up when all steps succeed."""
 
 
+@final
 @dataclass(kw_only=True)
 class OnSuccessOrFailureHook(Node):
     """``onSuccessOrFailureHook``."""
@@ -121,11 +134,13 @@ class LifecycleStrategy(Node):
     on: OrExpression[OnSuccessOrFailureHook] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class RunOnceStrategy(LifecycleStrategy):
     """``jobs.deployment.strategy.runOnce``: runs each hook one time."""
 
 
+@final
 @dataclass(kw_only=True)
 class RollingStrategy(LifecycleStrategy):
     """``jobs.deployment.strategy.rolling``: replaces a fixed set at a time."""
@@ -133,6 +148,7 @@ class RollingStrategy(LifecycleStrategy):
     max_parallel: Scalar | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class CanaryStrategy(LifecycleStrategy):
     """``jobs.deployment.strategy.canary``: rolls out to a subset first."""
@@ -140,6 +156,7 @@ class CanaryStrategy(LifecycleStrategy):
     increments: StringList | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class DeploymentStrategy(Node):
     """``jobs.deployment.strategy``: exactly one of the three strategies."""
@@ -159,6 +176,7 @@ class DeploymentStrategy(Node):
             )
 
 
+@final
 @dataclass(kw_only=True)
 class Environment(Node):
     """``jobs.deployment.environment``, full syntax."""
@@ -196,6 +214,7 @@ class JobBase(Node):
     template_context: TemplateContext | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class Job(JobBase):
     """``jobs.job``: a collection of steps run by an agent or on a server."""
@@ -206,6 +225,7 @@ class Job(JobBase):
     steps: Steps | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class DeploymentJob(JobBase):
     """``jobs.deployment``: steps run sequentially against an environment."""
@@ -215,6 +235,7 @@ class DeploymentJob(JobBase):
     strategy: OrExpression[DeploymentStrategy] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class JobTemplate(Node):
     """``jobs.template``: jobs defined in another file."""

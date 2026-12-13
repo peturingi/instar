@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, final
 
 from pipeline.model.common import (
     Boolean,
@@ -24,6 +24,7 @@ type NoneOrTrue = Literal["none", "true", True]
 """A resource trigger switch: ``none`` to disable, ``true`` to enable."""
 
 
+@final
 @dataclass(kw_only=True)
 class BuildResource(Node):
     """``resources.builds.build``: references artifacts from a run."""
@@ -37,6 +38,7 @@ class BuildResource(Node):
     trigger: OrExpression[NoneOrTrue] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class ContainerResourceTrigger(Node):
     """``resources.containers.container.trigger``, full syntax."""
@@ -45,6 +47,7 @@ class ContainerResourceTrigger(Node):
     tags: IncludeExcludeStringFilters | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class ContainerResource(ContainerOptions):
     """``resources.containers.container``: references a container image."""
@@ -60,6 +63,7 @@ class ContainerResource(ContainerOptions):
     local_image: Boolean = False
 
 
+@final
 @dataclass(kw_only=True)
 class PackageResource(Node):
     """``resources.packages.package``: a NuGet or npm GitHub package."""
@@ -77,6 +81,7 @@ type PipelineResourceTriggerBranches = StringList | IncludeExcludeFilters
 """``resources.pipelines.pipeline.trigger.branches``."""
 
 
+@final
 @dataclass(kw_only=True)
 class PipelineResourceTrigger(Node):
     """``resources.pipelines.pipeline.trigger``, full syntax."""
@@ -87,6 +92,7 @@ class PipelineResourceTrigger(Node):
     tags: StringList | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class PipelineResource(Node):
     """``resources.pipelines.pipeline``: a pipeline that produces artifacts."""
@@ -100,6 +106,7 @@ class PipelineResource(Node):
     trigger: NoneOrTrue | PipelineResourceTrigger | Expression | None = None
 
 
+@final
 class RepositoryType(StrEnum):
     GIT = "git"
     GITHUB = "github"
@@ -107,6 +114,7 @@ class RepositoryType(StrEnum):
     BITBUCKET = "bitbucket"
 
 
+@final
 @dataclass(kw_only=True)
 class RepositoryResource(Node):
     """``resources.repositories.repository``: an additional repository."""
@@ -119,6 +127,7 @@ class RepositoryResource(Node):
     type: OrExpression[RepositoryType] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class WebhookFilter(Node):
     """``resources.webhooks.webhook.filters.filter``: a trigger filter."""
@@ -127,6 +136,7 @@ class WebhookFilter(Node):
     value: Scalar
 
 
+@final
 @dataclass(kw_only=True)
 class WebhookResource(Node):
     """``resources.webhooks.webhook``: integrates an external service."""
@@ -137,6 +147,7 @@ class WebhookResource(Node):
     filters: Items[WebhookFilter] | None = None
 
 
+@final
 @dataclass(kw_only=True)
 class Resources(Node):
     """``resources``: the resources used by the pipeline."""
