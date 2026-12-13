@@ -1,0 +1,2034 @@
+# Azure Pipelines YAML schema
+#
+# A JSON Schema (draft-07) written in YAML. Source: the 75 pages of the Microsoft Learn
+# "YAML schema reference" for view=azure-pipelines (see microsoft-documentation.md).
+# Every definition and supporting definition of the reference is one entry under
+# `definitions`, under the same name (for example `jobs.deployment.strategy.canary`).
+#
+# Conventions:
+#   * The reference's "string" is `definitions.string`: any YAML scalar.
+#   * "Required as first property" is expressed as `required`; JSON Schema cannot
+#     check key order.
+#   * Mappings are closed (unknown keys are errors), except that keys and list items
+#     that are template expressions (${{ if }}, ${{ each }}, ${{ insert }}) are allowed.
+#   * Task inputs are not covered, as in the reference.
+#
+# Editor use (yaml-language-server):
+#   # yaml-language-server: $schema=./azure-pipelines.schema.yaml
+$schema: http://json-schema.org/draft-07/schema#
+$id: azure-pipelines.schema.yaml
+title: Azure Pipelines YAML schema
+description: 'JSON Schema (draft-07, written in YAML) for Azure Pipelines YAML, view=azure-pipelines, built from
+  the Microsoft Learn YAML schema reference: https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema/'
+allOf:
+- $ref: '#/definitions/pipeline'
+definitions:
+  string:
+    description: A 'string' in the reference. Azure Pipelines reads every YAML scalar as a string, so scalars that
+      a YAML parser resolves to a number or boolean (10, 1.0, true) are accepted too.
+    type:
+    - string
+    - number
+    - boolean
+  expression:
+    description: A string containing a template expression ${{ }}, a macro $( ) or a runtime expression $[ ]. Accepted
+      wherever a structured or enumerated value is expected.
+    type: string
+    pattern: \$\{\{[\s\S]*\}\}|\$\([\s\S]*\)|\$\[[\s\S]*\]
+  expressionItem:
+    description: 'A list item whose keys are template expressions, such as ${{ if ... }}: or ${{ each x in y }}:,
+      that insert items conditionally or iteratively.'
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: ^\s*\$\{\{.*\}\}\s*$
+  stringList:
+    description: A 'string list' in the reference.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/string'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  stringDictionary:
+    description: 'A ''string dictionary'' in the reference: name/value pairs.'
+    anyOf:
+    - type: object
+      additionalProperties:
+        $ref: '#/definitions/string'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+    - $ref: '#/definitions/expression'
+  templateParameters:
+    description: '''template parameters'' in the reference: any mapping of values passed to a template.'
+    anyOf:
+    - type: object
+    - $ref: '#/definitions/expression'
+  templateContext:
+    description: Information passed from a pipeline when extending a template. Any mapping.
+    anyOf:
+    - type: object
+    - $ref: '#/definitions/expression'
+  boolean:
+    description: 'Represents a boolean value in a pipeline. Allowed values: true | y | yes | on | false | n | no
+      | off.'
+    anyOf:
+    - type: boolean
+    - enum:
+      - 'true'
+      - y
+      - 'yes'
+      - 'on'
+      - 'false'
+      - n
+      - 'no'
+      - 'off'
+    - $ref: '#/definitions/expression'
+  preDeployHook:
+    description: Used to run steps that initialize resources before application deployment starts.
+    anyOf:
+    - type: object
+      properties:
+        steps:
+          description: A list of steps to run.
+          $ref: '#/definitions/steps'
+        pool:
+          description: Pool where pre deploy steps will run.
+          $ref: '#/definitions/pool'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  deployHook:
+    description: Used to run steps that deploy your application.
+    anyOf:
+    - type: object
+      properties:
+        steps:
+          description: A list of steps to run.
+          $ref: '#/definitions/steps'
+        pool:
+          description: Pool where deploy steps will run.
+          $ref: '#/definitions/pool'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  routeTrafficHook:
+    description: Used to run steps that serve the traffic to the updated version.
+    anyOf:
+    - type: object
+      properties:
+        steps:
+          description: A list of steps to run.
+          $ref: '#/definitions/steps'
+        pool:
+          description: Pool where route traffic steps will run.
+          $ref: '#/definitions/pool'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  postRouteTrafficHook:
+    description: Used to run the steps after the traffic is routed. Typically, these tasks monitor the health of
+      the updated version for defined interval.
+    anyOf:
+    - type: object
+      properties:
+        steps:
+          description: A list of steps to run.
+          $ref: '#/definitions/steps'
+        pool:
+          description: Pool where post route traffic steps will run.
+          $ref: '#/definitions/pool'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  onFailureHook:
+    description: Used to run steps for rollback actions or clean-up.
+    anyOf:
+    - type: object
+      properties:
+        steps:
+          description: A list of steps to run.
+          $ref: '#/definitions/steps'
+        pool:
+          description: Pool where post on failure steps will run.
+          $ref: '#/definitions/pool'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  onSuccessHook:
+    description: Used to run steps for rollback actions or clean-up.
+    anyOf:
+    - type: object
+      properties:
+        steps:
+          description: A list of steps to run.
+          $ref: '#/definitions/steps'
+        pool:
+          description: Pool where on success steps will run.
+          $ref: '#/definitions/pool'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  onSuccessOrFailureHook:
+    description: Used to run steps for rollback actions or clean-up.
+    anyOf:
+    - type: object
+      properties:
+        failure:
+          description: Runs on failure of any step.
+          $ref: '#/definitions/onFailureHook'
+        success:
+          description: Runs on success of all of the steps.
+          $ref: '#/definitions/onSuccessHook'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  includeExcludeFilters:
+    description: Lists of items to include or exclude for trigger events.
+    anyOf:
+    - type: object
+      properties:
+        include:
+          description: List of items to include.
+          $ref: '#/definitions/stringList'
+        exclude:
+          description: List of items to exclude.
+          $ref: '#/definitions/stringList'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  includeExcludeStringFilters:
+    description: 'Items to include or exclude: a string list of items to include, or include/exclude lists.'
+    anyOf:
+    - $ref: '#/definitions/stringList'
+    - type: object
+      properties:
+        include:
+          $ref: '#/definitions/stringList'
+        exclude:
+          $ref: '#/definitions/stringList'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  mountReadOnly:
+    description: Volumes to mount read-only, the default is all false.
+    anyOf:
+    - type: object
+      properties:
+        work:
+          description: Mount the work directory as readonly.
+          $ref: '#/definitions/boolean'
+        externals:
+          description: Mount the externals directory as readonly.
+          $ref: '#/definitions/boolean'
+        tools:
+          description: Mount the tools directory as readonly.
+          $ref: '#/definitions/boolean'
+        tasks:
+          description: Mount the tasks directory as readonly.
+          $ref: '#/definitions/boolean'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  workspace:
+    description: Workspace options on the agent.
+    anyOf:
+    - type: object
+      properties:
+        clean:
+          description: What to clean up before the job runs. outputs | resources | all.
+          anyOf:
+          - enum:
+            - outputs
+            - resources
+            - all
+          - $ref: '#/definitions/expression'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  extends:
+    description: Extends a pipeline using a template.
+    anyOf:
+    - type: object
+      properties:
+        template:
+          description: The template referenced by the pipeline to extend.
+          $ref: '#/definitions/string'
+        parameters:
+          description: Parameters used in the extend.
+          $ref: '#/definitions/templateParameters'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  pool.demands:
+    description: 'Demands (for a private pool): a single demand or a list of demands.'
+    anyOf:
+    - $ref: '#/definitions/string'
+    - $ref: '#/definitions/stringList'
+  pool:
+    description: 'Which pool to use for a job of the pipeline: a private pool by name, or the full syntax for using
+      demands and Microsoft-hosted pools.'
+    anyOf:
+    - type: string
+    - type: object
+      properties:
+        name:
+          description: Name of a pool.
+          $ref: '#/definitions/string'
+        demands:
+          description: Demands (for a private pool).
+          $ref: '#/definitions/pool.demands'
+        vmImage:
+          description: Name of the VM image you want to use; valid only in the Microsoft-hosted pool.
+          $ref: '#/definitions/string'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  trigger:
+    description: 'Continuous integration (push) trigger: none to disable, a list of branches, or the full syntax.'
+    anyOf:
+    - enum:
+      - none
+    - $ref: '#/definitions/stringList'
+    - type: object
+      properties:
+        batch:
+          description: Whether to batch changes per branch.
+          $ref: '#/definitions/boolean'
+        branches:
+          description: Branch names to include or exclude for triggering a run.
+          $ref: '#/definitions/includeExcludeFilters'
+        paths:
+          description: File paths to include or exclude for triggering a run.
+          $ref: '#/definitions/includeExcludeFilters'
+        tags:
+          description: Tag names to include or exclude for triggering a run.
+          $ref: '#/definitions/includeExcludeFilters'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  pr:
+    description: 'Pull request trigger: none to disable, a list of branches, or the full syntax.'
+    anyOf:
+    - enum:
+      - none
+    - $ref: '#/definitions/stringList'
+    - type: object
+      properties:
+        autoCancel:
+          description: 'Whether to cancel running PR builds when a new commit lands in the branch. Default: true.'
+          $ref: '#/definitions/boolean'
+        branches:
+          description: Branch names to include or exclude for triggering a run.
+          $ref: '#/definitions/includeExcludeFilters'
+        paths:
+          description: File paths to include or exclude for triggering a run.
+          $ref: '#/definitions/includeExcludeFilters'
+        drafts:
+          description: 'Whether to start a run when a draft PR is created. Default: true.'
+          $ref: '#/definitions/boolean'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  schedules.cron:
+    type: object
+    description: A scheduled trigger specifies a schedule on which branches are built.
+    properties:
+      cron:
+        description: Required as first property. Cron syntax defining a schedule in UTC time.
+        $ref: '#/definitions/string'
+      displayName:
+        description: Optional friendly name given to a specific schedule.
+        $ref: '#/definitions/string'
+      branches:
+        description: Branch names to include or exclude for triggering a run.
+        $ref: '#/definitions/includeExcludeFilters'
+      batch:
+        description: Whether to run the pipeline if the previously scheduled run is in-progress; the default is
+          false.
+        $ref: '#/definitions/boolean'
+      always:
+        description: Whether to always run the pipeline or only if there have been source code or pipeline settings
+          changes since the last successful scheduled run. The default is false.
+        $ref: '#/definitions/boolean'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - cron
+  schedules:
+    description: The schedules list specifies the scheduled triggers for the pipeline.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/schedules.cron'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  parameters.parameter:
+    type: object
+    description: A parameter represents a value passed to a pipeline.
+    properties:
+      name:
+        description: Required as first property.
+        $ref: '#/definitions/string'
+      displayName:
+        description: Human-readable name for the parameter.
+        $ref: '#/definitions/string'
+      type:
+        description: 'Data type of the parameter: string | number | boolean | object | step | stepList | job | jobList
+          | deployment | deploymentList | stage | stageList.'
+        anyOf:
+        - enum:
+          - string
+          - number
+          - boolean
+          - object
+          - step
+          - stepList
+          - job
+          - jobList
+          - deployment
+          - deploymentList
+          - stage
+          - stageList
+        - $ref: '#/definitions/expression'
+      default:
+        description: Default value; if no default, then the parameter MUST be given by the user at runtime.
+      values:
+        description: Allowed list of values (for some data types).
+        $ref: '#/definitions/stringList'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - name
+  parameters:
+    description: 'Specifies the runtime parameters passed to a pipeline: a list of parameter definitions. Template
+      files in the reference examples also use a plain name/default mapping.'
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/parameters.parameter'
+        - $ref: '#/definitions/expressionItem'
+    - type: object
+    - $ref: '#/definitions/expression'
+  variables.name:
+    type: object
+    description: Define variables using name and full syntax.
+    properties:
+      name:
+        description: Required as first property. Variable name.
+        $ref: '#/definitions/string'
+      value:
+        description: Variable value.
+        $ref: '#/definitions/string'
+      readonly:
+        description: Whether a YAML variable is read-only; default is false.
+        $ref: '#/definitions/boolean'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - name
+  variables.group:
+    type: object
+    description: Reference variables from a variable group.
+    properties:
+      group:
+        description: Required as first property. Variable group name.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - group
+  variables.template:
+    type: object
+    description: Define variables in a template.
+    properties:
+      template:
+        description: Required as first property. Template file with variables.
+        $ref: '#/definitions/string'
+      parameters:
+        description: Parameters to map into the template.
+        $ref: '#/definitions/templateParameters'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - template
+  variables:
+    description: Define variables using name/value pairs, or as a list of variables defined by name, variable group,
+      or in a template.
+    anyOf:
+    - type: object
+      additionalProperties:
+        $ref: '#/definitions/string'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/variables.name'
+        - $ref: '#/definitions/variables.group'
+        - $ref: '#/definitions/variables.template'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.builds.build:
+    type: object
+    description: A build resource used to reference artifacts from a run.
+    properties:
+      build:
+        description: 'Required as first property. Alias or name of build artifact. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      type:
+        description: Required. Name of the artifact type.
+        $ref: '#/definitions/string'
+      connection:
+        description: Required. Name of the connection. This connection will be used for all the communication related
+          to this artifact.
+        $ref: '#/definitions/string'
+      source:
+        description: Required. Name of the source definition/build/job.
+        $ref: '#/definitions/string'
+      version:
+        $ref: '#/definitions/string'
+      branch:
+        $ref: '#/definitions/string'
+      trigger:
+        description: When the artifact mentioned in this build resource completes a build, it is allowed to trigger
+          this pipeline. none | true.
+        anyOf:
+        - enum:
+          - none
+          - 'true'
+          - true
+        - $ref: '#/definitions/expression'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - build
+    - type
+    - connection
+    - source
+  resources.builds:
+    description: List of build resources referenced by the pipeline.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.builds.build'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.containers.container.trigger:
+    description: Specify none to disable, true to trigger on all image tags, or use the full syntax.
+    anyOf:
+    - enum:
+      - none
+      - 'true'
+      - true
+    - type: object
+      properties:
+        enabled:
+          description: Whether the trigger is enabled; defaults to true.
+          $ref: '#/definitions/boolean'
+        tags:
+          description: Tag names to include or exclude for triggering a run.
+          $ref: '#/definitions/includeExcludeStringFilters'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  resources.containers.container:
+    type: object
+    description: A container resource used to reference a container image.
+    properties:
+      container:
+        description: 'Required as first property. Alias of the container. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      image:
+        description: Required. Container image tag.
+        $ref: '#/definitions/string'
+      type:
+        description: Type of the registry like ACR or GCR.
+        $ref: '#/definitions/string'
+      trigger:
+        description: Specify none to disable, true to trigger on all image tags, or use the full syntax.
+        $ref: '#/definitions/resources.containers.container.trigger'
+      azureSubscription:
+        description: Azure subscription (ARM service connection) for container registry.
+        $ref: '#/definitions/string'
+      resourceGroup:
+        description: Resource group for your ACR.
+        $ref: '#/definitions/string'
+      registry:
+        description: Registry for container images.
+        $ref: '#/definitions/string'
+      repository:
+        description: Name of the container image repository in ACR.
+        $ref: '#/definitions/string'
+      localImage:
+        description: When true, uses a locally tagged image instead of using docker pull to get the image; the default
+          is false.
+        $ref: '#/definitions/boolean'
+      endpoint:
+        description: ID of the service endpoint connecting to a private container registry.
+        $ref: '#/definitions/string'
+      env:
+        description: Variables to map into the container's environment.
+        $ref: '#/definitions/stringDictionary'
+      mapDockerSocket:
+        description: Controls whether the agent maps /var/run/docker.sock into the job container.
+        $ref: '#/definitions/boolean'
+      options:
+        description: Options to pass into container host.
+        $ref: '#/definitions/string'
+      ports:
+        description: Ports to expose on the container.
+        $ref: '#/definitions/stringList'
+      volumes:
+        description: Volumes to mount on the container.
+        $ref: '#/definitions/stringList'
+      mountReadOnly:
+        description: Volumes to mount read-only, the default is all false.
+        $ref: '#/definitions/mountReadOnly'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - container
+    - image
+  resources.containers:
+    description: List of container images.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.containers.container'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.packages.package:
+    type: object
+    description: A package resource used to reference a NuGet or npm GitHub package.
+    properties:
+      package:
+        description: 'Required as first property. Alias of package artifact. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      type:
+        description: Required. Type of the package. Ex - NuGet, NPM etc.
+        $ref: '#/definitions/string'
+      connection:
+        description: Required. Name of the connection. This connection will be used for all the communication related
+          to this artifact.
+        $ref: '#/definitions/string'
+      name:
+        description: Required. Name of the package.
+        $ref: '#/definitions/string'
+      version:
+        $ref: '#/definitions/string'
+      tag:
+        $ref: '#/definitions/string'
+      trigger:
+        description: Trigger a new pipeline run when a new version of this package is available. none | true.
+        anyOf:
+        - enum:
+          - none
+          - 'true'
+          - true
+        - $ref: '#/definitions/expression'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - package
+    - type
+    - connection
+    - name
+  resources.packages:
+    description: List of package resources.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.packages.package'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.pipelines.pipeline.trigger.branches:
+    description: 'Branches to include or exclude for triggering a run: a list of branches to include, or include/exclude
+      lists.'
+    anyOf:
+    - $ref: '#/definitions/stringList'
+    - type: object
+      properties:
+        include:
+          description: List of branches to include.
+          $ref: '#/definitions/stringList'
+        exclude:
+          description: List of branches to exclude.
+          $ref: '#/definitions/stringList'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  resources.pipelines.pipeline.trigger:
+    description: Specify none to disable, true to include all branches, or use the full syntax.
+    anyOf:
+    - enum:
+      - none
+      - 'true'
+      - true
+    - type: object
+      properties:
+        enabled:
+          description: Whether the trigger is enabled; defaults to true.
+          $ref: '#/definitions/boolean'
+        branches:
+          description: Branches to include or exclude for triggering a run.
+          $ref: '#/definitions/resources.pipelines.pipeline.trigger.branches'
+        stages:
+          description: List of stages that when matched will trigger the pipeline.
+          $ref: '#/definitions/stringList'
+        tags:
+          description: List of tags that when matched will trigger the pipeline.
+          $ref: '#/definitions/stringList'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  resources.pipelines.pipeline:
+    type: object
+    description: A pipeline resource.
+    properties:
+      pipeline:
+        description: 'Required as first property. ID of the pipeline resource. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      project:
+        description: Project for the source; defaults to current project.
+        $ref: '#/definitions/string'
+      source:
+        description: Name of the pipeline that produces the artifact.
+        $ref: '#/definitions/string'
+      version:
+        description: The pipeline run number to pick the artifact, defaults to latest pipeline successful across
+          all stages; used only for manual or scheduled triggers.
+        $ref: '#/definitions/string'
+      branch:
+        description: Branch to pick the artifact. Optional; defaults to all branches, used only for manual or scheduled
+          triggers.
+        $ref: '#/definitions/string'
+      tags:
+        description: List of tags required on the pipeline to pickup default artifacts. Optional; used only for
+          manual or scheduled triggers.
+        $ref: '#/definitions/stringList'
+      trigger:
+        description: Specify none to disable, true to include all branches, or use the full syntax.
+        $ref: '#/definitions/resources.pipelines.pipeline.trigger'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - pipeline
+  resources.pipelines:
+    description: List of pipeline resources.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.pipelines.pipeline'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.repositories.repository:
+    type: object
+    description: A repository resource is used to reference an additional repository in your pipeline.
+    properties:
+      repository:
+        description: 'Required as first property. Alias for the repository. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      endpoint:
+        description: ID of the service endpoint connecting to this repository.
+        $ref: '#/definitions/string'
+      trigger:
+        description: CI trigger for this repository, no CI trigger if skipped (only works for Azure Repos; batch
+          is not supported).
+        $ref: '#/definitions/trigger'
+      name:
+        description: Repository name (format depends on 'type'; does not accept variables).
+        $ref: '#/definitions/string'
+      ref:
+        description: ref name to checkout; defaults to 'refs/heads/main'. The branch checked out by default whenever
+          the resource trigger fires.
+        $ref: '#/definitions/string'
+      type:
+        description: 'Type of repository: git, github, githubenterprise, and bitbucket.'
+        anyOf:
+        - enum:
+          - git
+          - github
+          - githubenterprise
+          - bitbucket
+        - $ref: '#/definitions/expression'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - repository
+  resources.repositories:
+    description: List of repository resources.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.repositories.repository'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.webhooks.webhook.filters.filter:
+    type: object
+    description: Webhook resource trigger filter.
+    properties:
+      path:
+        description: Required as first property. json path to select data from event payload.
+        $ref: '#/definitions/string'
+      value:
+        description: Required. Expected value for the filter to match.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - path
+    - value
+  resources.webhooks.webhook.filters:
+    description: List of trigger filters.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.webhooks.webhook.filters.filter'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources.webhooks.webhook:
+    type: object
+    description: A webhook resource enables you to integrate your pipeline with an external service to automate
+      the workflow.
+    properties:
+      webhook:
+        description: 'Required as first property. Name of the webhook. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      connection:
+        description: Required. Name of the connection. In case of offline webhook this will be the type of Incoming
+          Webhook otherwise it will be the type of the webhook extension.
+        $ref: '#/definitions/string'
+      type:
+        description: Name of the webhook extension. Leave this empty if it is an offline webhook.
+        $ref: '#/definitions/string'
+      filters:
+        description: List of trigger filters.
+        $ref: '#/definitions/resources.webhooks.webhook.filters'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - webhook
+    - connection
+  resources.webhooks:
+    description: List of webhooks.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/resources.webhooks.webhook'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  resources:
+    description: Resources specifies builds, repositories, pipelines, and other resources used by the pipeline.
+    anyOf:
+    - type: object
+      properties:
+        builds:
+          description: List of build resources referenced by the pipeline.
+          $ref: '#/definitions/resources.builds'
+        containers:
+          description: List of container images.
+          $ref: '#/definitions/resources.containers'
+        pipelines:
+          description: List of pipeline resources.
+          $ref: '#/definitions/resources.pipelines'
+        repositories:
+          description: List of repository resources.
+          $ref: '#/definitions/resources.repositories'
+        webhooks:
+          description: List of webhooks.
+          $ref: '#/definitions/resources.webhooks'
+        packages:
+          description: List of package resources.
+          $ref: '#/definitions/resources.packages'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  target.settableVariables:
+    description: 'Restrictions on which variables that can be set: none, or a list of allowed variables.'
+    anyOf:
+    - enum:
+      - none
+    - $ref: '#/definitions/stringList'
+  target:
+    description: 'Tasks run in an execution context, which is either the agent host or a container: the word ''host'',
+      a container name, or the full syntax.'
+    anyOf:
+    - type: string
+    - type: object
+      properties:
+        container:
+          description: Container to target (or 'host' for host machine).
+          $ref: '#/definitions/string'
+        commands:
+          description: Set of allowed logging commands ('any' or 'restricted').
+          anyOf:
+          - enum:
+            - any
+            - restricted
+          - $ref: '#/definitions/expression'
+        settableVariables:
+          description: Restrictions on which variables that can be set.
+          $ref: '#/definitions/target.settableVariables'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  steps.task:
+    type: object
+    description: Runs a task.
+    properties:
+      task:
+        description: Required as first property. Name of the task to run.
+        type: string
+      inputs:
+        description: Inputs for the task.
+        $ref: '#/definitions/stringDictionary'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        anyOf:
+        - type: integer
+        - $ref: '#/definitions/expression'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        anyOf:
+        - type: integer
+        - $ref: '#/definitions/expression'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - task
+  steps.script:
+    type: object
+    description: Runs a script using cmd.exe on Windows and Bash on other platforms.
+    properties:
+      script:
+        description: Required as first property. An inline script.
+        type: string
+      failOnStderr:
+        description: Fail the task if output is sent to Stderr?
+        $ref: '#/definitions/string'
+      workingDirectory:
+        description: Start the script with this working directory.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - script
+  steps.powershell:
+    type: object
+    description: Runs a script using either Windows PowerShell (on Windows) or pwsh (Linux and macOS).
+    properties:
+      powershell:
+        description: Required as first property. Inline PowerShell script.
+        type: string
+      errorActionPreference:
+        description: Unless otherwise specified, the error action preference defaults to the value stop. stop |
+          continue | silentlyContinue.
+        $ref: '#/definitions/string'
+      failOnStderr:
+        description: Fail the task if output is sent to Stderr?
+        $ref: '#/definitions/string'
+      ignoreLASTEXITCODE:
+        description: Check the final exit code of the script to determine whether the step succeeded?
+        $ref: '#/definitions/string'
+      workingDirectory:
+        description: Start the script with this working directory.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - powershell
+  steps.pwsh:
+    type: object
+    description: Runs a script in PowerShell Core on Windows, macOS, and Linux.
+    properties:
+      pwsh:
+        description: Required as first property. Inline PowerShell script.
+        type: string
+      errorActionPreference:
+        description: Unless otherwise specified, the error action preference defaults to the value stop. stop |
+          continue | silentlyContinue.
+        $ref: '#/definitions/string'
+      failOnStderr:
+        description: Fail the task if output is sent to Stderr?
+        $ref: '#/definitions/string'
+      ignoreLASTEXITCODE:
+        description: Check the final exit code of the script to determine whether the step succeeded?
+        $ref: '#/definitions/string'
+      workingDirectory:
+        description: Start the script with this working directory.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - pwsh
+  steps.bash:
+    type: object
+    description: Runs a script in Bash on Windows, macOS, and Linux.
+    properties:
+      bash:
+        description: Required as first property. An inline script.
+        type: string
+      failOnStderr:
+        description: Fail the task if output is sent to Stderr?
+        $ref: '#/definitions/string'
+      workingDirectory:
+        description: Start the script with this working directory.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - bash
+  steps.checkout:
+    type: object
+    description: Configure how the pipeline checks out source code.
+    properties:
+      checkout:
+        description: Required as first property. Configures checkout for the specified repository. Specify self,
+          none, repository name, or repository resource.
+        type: string
+      clean:
+        description: If true, run git clean -ffdx followed by git reset --hard HEAD before fetching. true | false.
+        $ref: '#/definitions/boolean'
+      fetchDepth:
+        description: Depth of Git graph to fetch.
+        $ref: '#/definitions/string'
+      fetchFilter:
+        description: Filter Git history. tree:0 for a treeless fetch, blob:none for a blobless fetch.
+        $ref: '#/definitions/string'
+      fetchTags:
+        description: Set to 'true' to sync tags when fetching the repo, or 'false' to not sync tags.
+        $ref: '#/definitions/string'
+      lfs:
+        description: Set to 'true' to download Git-LFS files. Default is not to download them.
+        $ref: '#/definitions/string'
+      persistCredentials:
+        description: Set to 'true' to leave the OAuth token in the Git config after the initial fetch. The default
+          is not to leave it.
+        $ref: '#/definitions/string'
+      submodules:
+        description: Set to 'true' for a single level of submodules or 'recursive' to get submodules of submodules.
+          Default is not to fetch submodules.
+        $ref: '#/definitions/string'
+      path:
+        description: Where to put the repository. The root directory is $(Pipeline.Workspace).
+        $ref: '#/definitions/string'
+      sparseCheckoutDirectories:
+        description: Directories for sparse checkout in cone mode and prioritized over sparseCheckoutPatterns if
+          both properties are provided.
+        $ref: '#/definitions/string'
+      sparseCheckoutPatterns:
+        description: Patterns for sparse checkout in non-cone mode that are ignored if sparseCheckoutDirectories
+          is provided.
+        $ref: '#/definitions/string'
+      workspaceRepo:
+        description: When true, use the repository root directory as the default working directory for the pipeline.
+          The default is false.
+        $ref: '#/definitions/boolean'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - checkout
+  steps.download:
+    type: object
+    description: Downloads artifacts associated with the current run or from another Azure Pipeline that is associated
+      as a pipeline resource.
+    properties:
+      download:
+        description: Required as first property. Specify current, pipeline resource identifier, or none to disable
+          automatic download.
+        type: string
+      artifact:
+        description: Artifact name.
+        $ref: '#/definitions/string'
+      patterns:
+        description: Pattern to download files from artifact.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - download
+  steps.downloadBuild:
+    type: object
+    description: Downloads build artifacts.
+    properties:
+      downloadBuild:
+        description: Required as first property. Alias of the build resource.
+        type: string
+      artifact:
+        description: Artifact name.
+        $ref: '#/definitions/string'
+      path:
+        description: Path to download the artifact into.
+        $ref: '#/definitions/string'
+      patterns:
+        description: Downloads the files which matches the patterns.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - downloadBuild
+  steps.getPackage:
+    type: object
+    description: Downloads a package from a package management feed in Azure Artifacts or Azure DevOps Server.
+    properties:
+      getPackage:
+        description: Required as first property. Alias of the package resource.
+        type: string
+      path:
+        description: Path to download the package into.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - getPackage
+  steps.publish:
+    type: object
+    description: Publishes (uploads) a file or folder as a pipeline artifact that other jobs and pipelines can consume.
+    properties:
+      publish:
+        description: Required as first property. The file or folder to publish. The publish step is a shortcut for
+          the PublishPipelineArtifact@1 task.
+        type: string
+      artifact:
+        description: Artifact name.
+        $ref: '#/definitions/string'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - publish
+  steps.template:
+    type: object
+    description: Define a set of steps in one file and use it multiple times in another file.
+    properties:
+      template:
+        description: Required as first property. Reference to a template for this step.
+        $ref: '#/definitions/string'
+      parameters:
+        description: Parameters used in a step template.
+        $ref: '#/definitions/templateParameters'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - template
+  steps.reviewApp:
+    type: object
+    description: Creates a resource dynamically under a deploy phase provider.
+    properties:
+      reviewApp:
+        description: Required as first property. Use this task under deploy phase provider to create a resource
+          dynamically.
+        type: string
+      condition:
+        description: Evaluate this condition expression to determine whether to run this task.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/boolean'
+      displayName:
+        description: Human-readable name for the task.
+        $ref: '#/definitions/string'
+      target:
+        description: Environment in which to run this task.
+        $ref: '#/definitions/target'
+      enabled:
+        description: Run this task when the job runs?
+        $ref: '#/definitions/boolean'
+      env:
+        description: Variables to map into the process's environment.
+        $ref: '#/definitions/stringDictionary'
+      name:
+        description: 'ID of the step. Acceptable values: [-_A-Za-z0-9]*.'
+        type: string
+        pattern: ^([-_A-Za-z0-9]*|.*\$[{(\[].*)$
+      timeoutInMinutes:
+        description: Time to wait for this task to complete before the server kills it.
+        $ref: '#/definitions/string'
+      retryCountOnTaskFailure:
+        description: Number of retries if the task fails.
+        $ref: '#/definitions/string'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - reviewApp
+  steps:
+    description: Steps are a linear sequence of operations that make up a job.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/steps.task'
+        - $ref: '#/definitions/steps.script'
+        - $ref: '#/definitions/steps.powershell'
+        - $ref: '#/definitions/steps.pwsh'
+        - $ref: '#/definitions/steps.bash'
+        - $ref: '#/definitions/steps.checkout'
+        - $ref: '#/definitions/steps.download'
+        - $ref: '#/definitions/steps.downloadBuild'
+        - $ref: '#/definitions/steps.getPackage'
+        - $ref: '#/definitions/steps.publish'
+        - $ref: '#/definitions/steps.template'
+        - $ref: '#/definitions/steps.reviewApp'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  jobs.job.container:
+    description: 'Container resource name: a container alias or image name, or an image tag with options.'
+    anyOf:
+    - type: string
+    - type: object
+      properties:
+        image:
+          description: Required. Container image tag.
+          $ref: '#/definitions/string'
+        endpoint:
+          description: ID of the service endpoint connecting to a private container registry.
+          $ref: '#/definitions/string'
+        env:
+          description: Variables to map into the container's environment.
+          $ref: '#/definitions/stringDictionary'
+        mapDockerSocket:
+          description: Controls whether the agent maps /var/run/docker.sock into the job container.
+          $ref: '#/definitions/boolean'
+        options:
+          description: Options to pass into container host.
+          $ref: '#/definitions/string'
+        ports:
+          description: Ports to expose on the container.
+          $ref: '#/definitions/stringList'
+        volumes:
+          description: Volumes to mount on the container.
+          $ref: '#/definitions/stringList'
+        mountReadOnly:
+          description: Volumes to mount read-only, the default is all false.
+          $ref: '#/definitions/mountReadOnly'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+      required:
+      - image
+  jobs.job.strategy:
+    description: 'Execution strategy for this job: matrix (optionally with maxParallel), or parallel.'
+    anyOf:
+    - type: object
+      properties:
+        matrix:
+          description: 'Matrix defining the job strategy: { string1: { string2: string3 } }.'
+          anyOf:
+          - type: object
+            additionalProperties:
+              anyOf:
+              - type: object
+                additionalProperties:
+                  anyOf:
+                  - $ref: '#/definitions/string'
+                  - type: 'null'
+              - $ref: '#/definitions/expression'
+          - $ref: '#/definitions/expression'
+        maxParallel:
+          description: Maximum number of jobs running in parallel.
+          $ref: '#/definitions/string'
+        parallel:
+          description: Run the job this many times.
+          $ref: '#/definitions/string'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+      not:
+        required:
+        - matrix
+        - parallel
+    - $ref: '#/definitions/expression'
+  jobs.job.uses:
+    description: Any resources required by this job that are not already referenced.
+    anyOf:
+    - type: object
+      properties:
+        repositories:
+          description: Repository references.
+          $ref: '#/definitions/stringList'
+        pools:
+          description: Pool references.
+          $ref: '#/definitions/stringList'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  jobs.deployment.environment:
+    description: 'Target environment name and optionally a resource name to record the deployment history; format:
+      environment-name.resource-name. Or the full syntax.'
+    anyOf:
+    - type: string
+    - type: object
+      properties:
+        name:
+          description: Name of environment.
+          $ref: '#/definitions/string'
+        resourceName:
+          description: Name of resource.
+          $ref: '#/definitions/string'
+        resourceId:
+          description: Id of resource.
+          $ref: '#/definitions/string'
+        resourceType:
+          description: Type of environment resource.
+          $ref: '#/definitions/string'
+        tags:
+          description: List of tag filters.
+          $ref: '#/definitions/string'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+  jobs.deployment.strategy.runOnce:
+    description: RunOnce Deployment strategy.
+    anyOf:
+    - type: object
+      properties:
+        preDeploy:
+          description: Pre deploy hook for runOnce deployment strategy.
+          $ref: '#/definitions/preDeployHook'
+        deploy:
+          description: Deploy hook for runOnce deployment strategy.
+          $ref: '#/definitions/deployHook'
+        routeTraffic:
+          description: Route traffic hook for runOnce deployment strategy.
+          $ref: '#/definitions/routeTrafficHook'
+        postRouteTraffic:
+          description: Post route traffic hook for runOnce deployment strategy.
+          $ref: '#/definitions/postRouteTrafficHook'
+        'on':
+          description: On success or failure hook for runOnce deployment strategy.
+          $ref: '#/definitions/onSuccessOrFailureHook'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  jobs.deployment.strategy.rolling:
+    description: Rolling Deployment strategy.
+    anyOf:
+    - type: object
+      properties:
+        maxParallel:
+          description: Maximum number of jobs running in parallel.
+          $ref: '#/definitions/string'
+        preDeploy:
+          description: Pre deploy hook for rolling deployment strategy.
+          $ref: '#/definitions/preDeployHook'
+        deploy:
+          description: Deploy hook for rolling deployment strategy.
+          $ref: '#/definitions/deployHook'
+        routeTraffic:
+          description: Route traffic hook for rolling deployment strategy.
+          $ref: '#/definitions/routeTrafficHook'
+        postRouteTraffic:
+          description: Post route traffic hook for rolling deployment strategy.
+          $ref: '#/definitions/postRouteTrafficHook'
+        'on':
+          description: On success or failure hook for rolling deployment strategy.
+          $ref: '#/definitions/onSuccessOrFailureHook'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  jobs.deployment.strategy.canary:
+    description: Canary Deployment strategy.
+    anyOf:
+    - type: object
+      properties:
+        increments:
+          description: Maximum batch size for deployment.
+          $ref: '#/definitions/stringList'
+        preDeploy:
+          description: Pre deploy hook for canary deployment strategy.
+          $ref: '#/definitions/preDeployHook'
+        deploy:
+          description: Deploy hook for canary deployment strategy.
+          $ref: '#/definitions/deployHook'
+        routeTraffic:
+          description: Route traffic hook for canary deployment strategy.
+          $ref: '#/definitions/routeTrafficHook'
+        postRouteTraffic:
+          description: Post route traffic hook for canary deployment strategy.
+          $ref: '#/definitions/postRouteTrafficHook'
+        'on':
+          description: On success or failure hook for canary deployment strategy.
+          $ref: '#/definitions/onSuccessOrFailureHook'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+    - $ref: '#/definitions/expression'
+  jobs.deployment.strategy:
+    description: 'Execution strategy for this deployment: exactly one of runOnce, rolling, or canary.'
+    anyOf:
+    - type: object
+      properties:
+        runOnce:
+          description: RunOnce Deployment strategy.
+          $ref: '#/definitions/jobs.deployment.strategy.runOnce'
+        rolling:
+          description: Rolling Deployment strategy.
+          $ref: '#/definitions/jobs.deployment.strategy.rolling'
+        canary:
+          description: Canary Deployment strategy.
+          $ref: '#/definitions/jobs.deployment.strategy.canary'
+      patternProperties:
+        ^\s*\$\{\{.*\}\}\s*$: {}
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+    - $ref: '#/definitions/expression'
+  jobs.job:
+    type: object
+    description: A job is a collection of steps run by an agent or on a server.
+    properties:
+      job:
+        description: Required as first property. ID of the job. Valid names may only contain alphanumeric characters
+          and '_' and may not start with a number.
+        type: string
+        pattern: ^([A-Za-z_][A-Za-z0-9_]*|.*\$[{(\[].*)$
+      displayName:
+        description: Human-readable name for the job.
+        $ref: '#/definitions/string'
+      dependsOn:
+        description: Any jobs which must complete before this one.
+        anyOf:
+        - $ref: '#/definitions/string'
+        - $ref: '#/definitions/stringList'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this job.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/string'
+      timeoutInMinutes:
+        description: Time to wait for this job to complete before the server kills it.
+        $ref: '#/definitions/string'
+      cancelTimeoutInMinutes:
+        description: Time to wait for the job to cancel before forcibly terminating it.
+        $ref: '#/definitions/string'
+      variables:
+        description: Job-specific variables.
+        $ref: '#/definitions/variables'
+      strategy:
+        description: Execution strategy for this job.
+        $ref: '#/definitions/jobs.job.strategy'
+      pool:
+        description: Pool where this job will run.
+        $ref: '#/definitions/pool'
+      container:
+        description: Container resource name.
+        $ref: '#/definitions/jobs.job.container'
+      services:
+        description: Container resources to run as a service container.
+        $ref: '#/definitions/stringDictionary'
+      workspace:
+        description: Workspace options on the agent.
+        $ref: '#/definitions/workspace'
+      uses:
+        description: Any resources required by this job that are not already referenced.
+        $ref: '#/definitions/jobs.job.uses'
+      steps:
+        description: A list of steps to run.
+        $ref: '#/definitions/steps'
+      templateContext:
+        description: Job related information passed from a pipeline when extending a template.
+        $ref: '#/definitions/templateContext'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - job
+  jobs.deployment:
+    type: object
+    description: A deployment job is a special type of job. It's a collection of steps to run sequentially against
+      the environment.
+    properties:
+      deployment:
+        description: Required as first property. Name of the deployment job, A-Z, a-z, 0-9, and underscore. The
+          word deploy is a keyword and is unsupported as the deployment name.
+        type: string
+        pattern: ^([A-Za-z0-9_]+|.*\$[{(\[].*)$
+      displayName:
+        description: Human-readable name for the deployment.
+        $ref: '#/definitions/string'
+      dependsOn:
+        description: Any jobs which must complete before this one.
+        anyOf:
+        - $ref: '#/definitions/string'
+        - $ref: '#/definitions/stringList'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this deployment.
+        $ref: '#/definitions/string'
+      continueOnError:
+        description: Continue running even on failure?
+        $ref: '#/definitions/string'
+      timeoutInMinutes:
+        description: Time to wait for this job to complete before the server kills it.
+        $ref: '#/definitions/string'
+      cancelTimeoutInMinutes:
+        description: Time to wait for the job to cancel before forcibly terminating it.
+        $ref: '#/definitions/string'
+      variables:
+        description: Deployment-specific variables.
+        $ref: '#/definitions/variables'
+      pool:
+        description: Pool where this job will run.
+        $ref: '#/definitions/pool'
+      container:
+        description: Container resource name.
+        $ref: '#/definitions/jobs.job.container'
+      services:
+        description: Container resources to run as a service container.
+        $ref: '#/definitions/stringDictionary'
+      workspace:
+        description: Workspace options on the agent.
+        $ref: '#/definitions/workspace'
+      uses:
+        description: Any resources required by this job that are not already referenced.
+        $ref: '#/definitions/jobs.job.uses'
+      environment:
+        description: 'Target environment name and optionally a resource name to record the deployment history; format:
+          environment-name.resource-name.'
+        $ref: '#/definitions/jobs.deployment.environment'
+      strategy:
+        description: Execution strategy for this deployment.
+        $ref: '#/definitions/jobs.deployment.strategy'
+      templateContext:
+        description: Deployment related information passed from a pipeline when extending a template.
+        $ref: '#/definitions/templateContext'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - deployment
+  jobs.template:
+    type: object
+    description: A set of jobs defined in a template.
+    properties:
+      template:
+        description: Required as first property. Reference to a template for this deployment.
+        $ref: '#/definitions/string'
+      parameters:
+        description: Parameters used in a deployment template.
+        $ref: '#/definitions/templateParameters'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - template
+  jobs:
+    description: Specifies the jobs that make up the work of a stage.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/jobs.job'
+        - $ref: '#/definitions/jobs.deployment'
+        - $ref: '#/definitions/jobs.template'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  stages.stage:
+    type: object
+    description: A stage is a collection of related jobs.
+    properties:
+      stage:
+        description: Required as first property. ID of the stage.
+        type: string
+      group:
+        description: Path to the group which the stage belongs to.
+        $ref: '#/definitions/string'
+      displayName:
+        description: Human-readable name for the stage.
+        $ref: '#/definitions/string'
+      pool:
+        description: Pool where jobs in this stage will run unless otherwise specified.
+        $ref: '#/definitions/pool'
+      dependsOn:
+        description: Any stages which must complete before this one. Specify [] if the stage should not depend on
+          the previous stage.
+        anyOf:
+        - $ref: '#/definitions/string'
+        - $ref: '#/definitions/stringList'
+      condition:
+        description: Evaluate this condition expression to determine whether to run this stage.
+        $ref: '#/definitions/string'
+      variables:
+        description: Stage-specific variables.
+        $ref: '#/definitions/variables'
+      jobs:
+        description: Jobs which make up the stage.
+        $ref: '#/definitions/jobs'
+      lockBehavior:
+        description: Behavior lock requests from this stage should exhibit in relation to other exclusive lock requests.
+          sequential | runLatest.
+        anyOf:
+        - enum:
+          - sequential
+          - runLatest
+        - $ref: '#/definitions/expression'
+      trigger:
+        description: Stage trigger manual or automatic (default).
+        anyOf:
+        - enum:
+          - manual
+          - automatic
+        - $ref: '#/definitions/expression'
+      isSkippable:
+        description: Setting false prevents the stage from being skipped. By default it's always true.
+        $ref: '#/definitions/boolean'
+      templateContext:
+        description: Stage related information passed from a pipeline when extending a template.
+        $ref: '#/definitions/templateContext'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - stage
+  stages.template:
+    type: object
+    description: You can define a set of stages in one file and use it multiple times in other files.
+    properties:
+      template:
+        description: Required as first property. Reference to a template for this stage.
+        $ref: '#/definitions/string'
+      parameters:
+        description: Parameters used in a stage template.
+        $ref: '#/definitions/templateParameters'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    required:
+    - template
+  stages:
+    description: Stages are a collection of related jobs.
+    anyOf:
+    - type: array
+      items:
+        anyOf:
+        - $ref: '#/definitions/stages.stage'
+        - $ref: '#/definitions/stages.template'
+        - $ref: '#/definitions/expressionItem'
+    - $ref: '#/definitions/expression'
+  pipeline:
+    type: object
+    description: A pipeline is one or more stages that describe a CI/CD process. Exactly one of stages, extends,
+      jobs, or steps is required.
+    properties:
+      stages:
+        description: Stages are groups of jobs that can run without human intervention.
+        $ref: '#/definitions/stages'
+      extends:
+        description: Extends a template.
+        $ref: '#/definitions/extends'
+      jobs:
+        description: Jobs represent units of work which can be assigned to a single agent or server.
+        $ref: '#/definitions/jobs'
+      steps:
+        description: A list of steps to run in this job.
+        $ref: '#/definitions/steps'
+      strategy:
+        description: Execution strategy for this job. Only with steps.
+        $ref: '#/definitions/jobs.job.strategy'
+      continueOnError:
+        description: Continue running even on failure? Only with steps.
+        $ref: '#/definitions/string'
+      container:
+        description: Container resource name. Only with steps.
+        $ref: '#/definitions/jobs.job.container'
+      services:
+        description: Container resources to run as a service container. Only with steps.
+        $ref: '#/definitions/stringDictionary'
+      workspace:
+        description: Workspace options on the agent. Only with steps.
+        $ref: '#/definitions/workspace'
+      pool:
+        description: Pool where jobs in this pipeline will run unless otherwise specified.
+        $ref: '#/definitions/pool'
+      name:
+        description: Pipeline run number.
+        $ref: '#/definitions/string'
+      appendCommitMessageToRunName:
+        description: Append the commit message to the build number. The default is true.
+        $ref: '#/definitions/boolean'
+      trigger:
+        description: Continuous integration triggers.
+        $ref: '#/definitions/trigger'
+      parameters:
+        description: Pipeline template parameters.
+        $ref: '#/definitions/parameters'
+      pr:
+        description: Pull request triggers.
+        $ref: '#/definitions/pr'
+      schedules:
+        description: Scheduled triggers.
+        $ref: '#/definitions/schedules'
+      resources:
+        description: Containers and repositories used in the build.
+        $ref: '#/definitions/resources'
+      variables:
+        description: Variables for this pipeline.
+        $ref: '#/definitions/variables'
+      lockBehavior:
+        description: Behavior lock requests from this stage should exhibit in relation to other exclusive lock requests.
+          sequential | runLatest.
+        anyOf:
+        - enum:
+          - sequential
+          - runLatest
+        - $ref: '#/definitions/expression'
+    patternProperties:
+      ^\s*\$\{\{.*\}\}\s*$: {}
+    additionalProperties: false
+    dependencies:
+      strategy:
+      - steps
+      continueOnError:
+      - steps
+      container:
+      - steps
+      services:
+      - steps
+      workspace:
+      - steps
+    anyOf:
+    - oneOf:
+      - required:
+        - stages
+      - required:
+        - extends
+      - required:
+        - jobs
+      - required:
+        - steps
+    - description: Content inserted by a root-level template expression key.
+      not:
+        propertyNames:
+          not:
+            pattern: ^\s*\$\{\{.*\}\}\s*$
