@@ -9,6 +9,7 @@ from pipeline.model.common import (
     Scalar,
     StringDictionary,
     StringList,
+    abstract,
 )
 
 
@@ -22,6 +23,7 @@ class MountReadOnly(Node):
     tasks: Boolean = False
 
 
+@abstract
 @dataclass(kw_only=True)
 class ContainerOptions(Node):
     """Options common to a job container and a container resource."""

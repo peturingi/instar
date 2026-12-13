@@ -13,6 +13,7 @@ from pipeline.model.common import (
     StringList,
     TemplateContext,
     TemplateParameters,
+    abstract,
 )
 from pipeline.model.containers import ContainerRef
 from pipeline.model.pool import PoolRef
@@ -67,6 +68,7 @@ type JobStrategy = MatrixStrategy | ParallelStrategy | Expression
 # --- jobs.deployment.strategy ------------------------------------------------
 
 
+@abstract
 @dataclass(kw_only=True)
 class LifecycleHook(Node):
     """Steps of one deployment lifecycle hook, and the pool they run in."""
@@ -107,6 +109,7 @@ class OnSuccessOrFailureHook(Node):
     success: OrExpression[OnSuccessHook] | None = None
 
 
+@abstract
 @dataclass(kw_only=True)
 class LifecycleStrategy(Node):
     """The lifecycle hooks shared by the three deployment strategies."""
@@ -173,6 +176,7 @@ type EnvironmentRef = str | Environment
 # --- jobs ---------------------------------------------------------------------
 
 
+@abstract
 @dataclass(kw_only=True)
 class JobBase(Node):
     """Properties common to ``jobs.job`` and ``jobs.deployment``."""

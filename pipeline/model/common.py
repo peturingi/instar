@@ -10,7 +10,7 @@ value, if any, depends on context such as project or organization settings.
 """
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
 
 type Scalar = str | int | float | bool
 """The schema's ``string``: Azure Pipelines reads any scalar as a string."""
@@ -35,15 +35,27 @@ class ExpressionItem:
     entries: dict[str, Any]
 
 
+def abstract[T: type](cls: T) -> T:
+    """Mark a model class as abstract: only its subclasses can be created."""
+    cls._abstract = True
+    return cls
+
+
+@abstract
 @dataclass(kw_only=True)
 class Node:
-    """Base of every mapping in the model.
+    """Abstract base of every mapping in the model.
 
     ``expression_entries`` holds the keys of the mapping that are template
     expressions (``${{ if ... }}:``, ``${{ insert }}:``) and their raw values.
     """
 
     expression_entries: dict[str, Any] | None = None
+
+    def __new__(cls, *args: Any, **kwargs: Any) -> Self:
+        if cls.__dict__.get("_abstract", False):
+            raise TypeError(f"{cls.__name__} is abstract")
+        return super().__new__(cls)
 
 
 type OrExpression[T] = T | Expression

@@ -9,6 +9,7 @@ from pipeline.model.common import (
     Scalar,
     StringDictionary,
     TemplateParameters,
+    abstract,
 )
 from pipeline.model.containers import ContainerRef
 from pipeline.model.jobs import Jobs, JobStrategy, Workspace
@@ -29,6 +30,7 @@ class Extends(Node):
     parameters: TemplateParameters | None = None
 
 
+@abstract
 @dataclass(kw_only=True)
 class PipelineBase(Node):
     """Root properties shared by the four pipeline forms."""

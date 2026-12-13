@@ -14,6 +14,7 @@ from pipeline.model.common import (
     StringDictionary,
     StringList,
     TemplateParameters,
+    abstract,
 )
 
 
@@ -39,6 +40,7 @@ type Target = str | StepTarget
 """``target``: ``host``, a container name, or the full syntax."""
 
 
+@abstract
 @dataclass(kw_only=True)
 class Step(Node):
     """Properties common to every step except a template reference."""
