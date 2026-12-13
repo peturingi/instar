@@ -35,14 +35,14 @@ class PipelineBase(Node):
 
     pool: PoolRef | None = None
     name: Scalar | None = None
-    append_commit_message_to_run_name: Boolean | None = None
+    append_commit_message_to_run_name: Boolean = True
     trigger: Trigger | None = None
     parameters: Parameters | None = None
     pr: Pr | None = None
     schedules: Schedules | None = None
     resources: OrExpression[Resources] | None = None
     variables: Variables | None = None
-    lock_behavior: OrExpression[LockBehavior] | None = None
+    lock_behavior: OrExpression[LockBehavior] = LockBehavior.RUN_LATEST
 
 
 @dataclass(kw_only=True)

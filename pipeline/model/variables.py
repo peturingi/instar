@@ -17,7 +17,7 @@ class Variable(Node):
 
     name: Scalar = field(kw_only=False)
     value: Scalar | None = None
-    readonly: Boolean | None = None
+    readonly: Boolean = False
 
 
 @dataclass(kw_only=True)

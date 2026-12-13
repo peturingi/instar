@@ -41,8 +41,8 @@ class Stage(Node):
     variables: Variables | None = None
     jobs: Jobs | None = None
     lock_behavior: OrExpression[LockBehavior] | None = None
-    trigger: OrExpression[StageTrigger] | None = None
-    is_skippable: Boolean | None = None
+    trigger: OrExpression[StageTrigger] = StageTrigger.AUTOMATIC
+    is_skippable: Boolean = True
     template_context: TemplateContext | None = None
 
 

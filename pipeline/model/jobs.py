@@ -197,6 +197,7 @@ class Job(JobBase):
     """``jobs.job``: a collection of steps run by an agent or on a server."""
 
     job: str = field(kw_only=False)
+    timeout_in_minutes: Scalar = 60
     strategy: JobStrategy | None = None
     steps: Steps | None = None
 

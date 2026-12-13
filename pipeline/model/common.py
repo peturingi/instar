@@ -3,7 +3,10 @@
 Naming: every dataclass field is the snake_case form of its YAML key
 (``timeoutInMinutes`` -> ``timeout_in_minutes``). Where that conversion is not
 mechanical, the exact key is kept in the field metadata under ``"yaml"``.
-A field that is ``None`` is absent from the YAML.
+Defaults: where the reference states a fixed default for a key, the field
+has that default (a job's ``timeout_in_minutes`` is ``60``). Every other
+optional field defaults to ``None``: the key is absent, and its effective
+value, if any, depends on context such as project or organization settings.
 """
 
 from dataclasses import dataclass

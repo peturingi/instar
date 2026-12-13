@@ -41,7 +41,7 @@ class BuildResource(Node):
 class ContainerResourceTrigger(Node):
     """``resources.containers.container.trigger``, full syntax."""
 
-    enabled: Boolean | None = None
+    enabled: Boolean = True
     tags: IncludeExcludeStringFilters | None = None
 
 
@@ -52,12 +52,12 @@ class ContainerResource(ContainerOptions):
     container: str = field(kw_only=False)
     image: Scalar
     type: Scalar | None = None
-    trigger: NoneOrTrue | ContainerResourceTrigger | Expression | None = None
+    trigger: NoneOrTrue | ContainerResourceTrigger | Expression = "none"
     azure_subscription: Scalar | None = None
     resource_group: Scalar | None = None
     registry: Scalar | None = None
     repository: Scalar | None = None
-    local_image: Boolean | None = None
+    local_image: Boolean = False
 
 
 @dataclass(kw_only=True)
@@ -81,7 +81,7 @@ type PipelineResourceTriggerBranches = StringList | IncludeExcludeFilters
 class PipelineResourceTrigger(Node):
     """``resources.pipelines.pipeline.trigger``, full syntax."""
 
-    enabled: Boolean | None = None
+    enabled: Boolean = True
     branches: PipelineResourceTriggerBranches | None = None
     stages: StringList | None = None
     tags: StringList | None = None
@@ -115,7 +115,7 @@ class RepositoryResource(Node):
     endpoint: Scalar | None = None
     trigger: Trigger | None = None
     name: Scalar | None = None
-    ref: Scalar | None = None
+    ref: Scalar = "refs/heads/main"
     type: OrExpression[RepositoryType] | None = None
 
 

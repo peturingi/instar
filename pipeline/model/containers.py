@@ -16,10 +16,10 @@ from pipeline.model.common import (
 class MountReadOnly(Node):
     """``mountReadOnly``: volumes to mount read-only."""
 
-    work: Boolean | None = None
-    externals: Boolean | None = None
-    tools: Boolean | None = None
-    tasks: Boolean | None = None
+    work: Boolean = False
+    externals: Boolean = False
+    tools: Boolean = False
+    tasks: Boolean = False
 
 
 @dataclass(kw_only=True)
@@ -28,7 +28,7 @@ class ContainerOptions(Node):
 
     endpoint: Scalar | None = None
     env: StringDictionary | None = None
-    map_docker_socket: Boolean | None = None
+    map_docker_socket: Boolean = False
     options: Scalar | None = None
     ports: StringList | None = None
     volumes: StringList | None = None

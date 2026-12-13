@@ -30,8 +30,8 @@ type SettableVariables = Literal["none"] | StringList
 class StepTarget(Node):
     """``target``, full syntax: where a step runs and what it may do."""
 
-    container: Scalar | None = None
-    commands: OrExpression[LoggingCommands] | None = None
+    container: Scalar = "host"
+    commands: OrExpression[LoggingCommands] = LoggingCommands.ANY
     settable_variables: SettableVariables | None = None
 
 
@@ -87,10 +87,10 @@ class PowerShellStep(Step):
     """``steps.powershell``: Windows PowerShell on Windows, pwsh elsewhere."""
 
     powershell: str = field(kw_only=False)
-    error_action_preference: Scalar | None = None
+    error_action_preference: Scalar = "stop"
     fail_on_stderr: Scalar | None = None
-    ignore_last_exit_code: Scalar | None = field(
-        default=None, metadata={"yaml": "ignoreLASTEXITCODE"}
+    ignore_last_exit_code: Scalar = field(
+        default=False, metadata={"yaml": "ignoreLASTEXITCODE"}
     )
     working_directory: Scalar | None = None
 
@@ -100,7 +100,7 @@ class PwshStep(Step):
     """``steps.pwsh``: PowerShell Core on Windows, macOS and Linux."""
 
     pwsh: str = field(kw_only=False)
-    error_action_preference: Scalar | None = None
+    error_action_preference: Scalar = "stop"
     fail_on_stderr: Scalar | None = None
     ignore_last_exit_code: Scalar | None = field(
         default=None, metadata={"yaml": "ignoreLASTEXITCODE"}
@@ -117,13 +117,13 @@ class CheckoutStep(Step):
     fetch_depth: Scalar | None = None
     fetch_filter: Scalar | None = None
     fetch_tags: Scalar | None = None
-    lfs: Scalar | None = None
-    persist_credentials: Scalar | None = None
-    submodules: Scalar | None = None
+    lfs: Scalar = False
+    persist_credentials: Scalar = False
+    submodules: Scalar = False
     path: Scalar | None = None
     sparse_checkout_directories: Scalar | None = None
     sparse_checkout_patterns: Scalar | None = None
-    workspace_repo: Boolean | None = None
+    workspace_repo: Boolean = False
 
 
 @dataclass(kw_only=True)

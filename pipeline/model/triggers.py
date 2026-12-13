@@ -29,7 +29,7 @@ type IncludeExcludeStringFilters = StringList | IncludeExcludeFilters
 class CiTrigger(Node):
     """``trigger``, full syntax: continuous integration (push) trigger."""
 
-    batch: Boolean | None = None
+    batch: Boolean = False
     branches: OrExpression[IncludeExcludeFilters] | None = None
     paths: OrExpression[IncludeExcludeFilters] | None = None
     tags: OrExpression[IncludeExcludeFilters] | None = None
@@ -43,10 +43,10 @@ type Trigger = Literal["none"] | StringList | CiTrigger
 class PrTrigger(Node):
     """``pr``, full syntax: pull request trigger."""
 
-    auto_cancel: Boolean | None = None
+    auto_cancel: Boolean = True
     branches: OrExpression[IncludeExcludeFilters] | None = None
     paths: OrExpression[IncludeExcludeFilters] | None = None
-    drafts: Boolean | None = None
+    drafts: Boolean = True
 
 
 type Pr = Literal["none"] | StringList | PrTrigger
@@ -60,8 +60,8 @@ class CronSchedule(Node):
     cron: Scalar = field(kw_only=False)
     display_name: Scalar | None = None
     branches: OrExpression[IncludeExcludeFilters] | None = None
-    batch: Boolean | None = None
-    always: Boolean | None = None
+    batch: Boolean = False
+    always: Boolean = False
 
 
 type Schedules = Items[CronSchedule]
